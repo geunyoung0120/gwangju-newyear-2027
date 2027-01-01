@@ -1,0 +1,9 @@
+.git
+node_modules
+dist
+captures
+src
+tools
+*.md
+build.mjs
+package*.json

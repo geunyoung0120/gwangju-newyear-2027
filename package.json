@@ -1,0 +1,16 @@
+{
+  "name": "gwangju-newyear-2027",
+  "version": "1.0.0",
+  "description": "눈 오는 2027년 새해 첫날 광주를 걷는 3D 페이지",
+  "scripts": {
+    "build": "node build.mjs --release minju,chungjang,songjeong,dongmyeong,yangnim,namgwangju,uchi,jeungsim,sajik,hosu,wolbong,chilseok && mkdir -p public && cp dist/gwangju-newyear.html public/index.html"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  },
+  "private": true
+}

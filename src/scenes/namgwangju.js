@@ -1,0 +1,111 @@
+// 남광주시장: arcade gate, fish aisle, 국밥 alley and the public car park. Footprints: OpenStreetMap (ODbL). Looks: visitor photos; New Year morning: 전남일보 2027-01-01.
+import { oldShop, crates } from './songjeong/lane.js';
+import { board, cables, pole } from './chungjang/facade.js';
+import { arcadeRoof, bay, icebox, lampshade, stack, tarp, tub, untilDusk } from './namgwangju/stock.js';
+const O = [-7.9, -2], IN = Math.atan2(-.588, -.809), L = 57.2, AISLE = 2.9, P = (x, z) => [O[0] - .809 * x - .588 * z, O[1] + .588 * x - .809 * z];
+const LANE = [[-61, 55], [-25.3, 20.2], [-5, 2], [8.1, -9.9]], SOUP = [[5, -7], [10.3, -12.2], [14.8, -21.3], [17.4, -28.5], [23.2, -44], [27.3, -57.4], [34.3, -76]];
+
+export default {
+  meta: {
+    id: 'namgwangju', name: '남광주시장', vibe: '재래시장', lat: 35.1394, lng: 126.9216,
+    bounds: [-41, -56, 43, 51], area: [-112, -112, 128, 128], spawn: { x: 7.4, z: 17.4, look: [-9, -2.5, .17] }, fog: 1,
+    crowd: { day: 75, dusk: 60, night: 32, max: 150, basis: '추정이야. 아침 7시쯤 떡국 나눔 때는 눈 속에서도 북적였다는 오늘 기사가 있어. 그 뒤 시간대를 센 자료는 없어서 보통 수준으로 잡았고, 밤에는 더 줄였어.' },
+    open: { short: '가게마다 다름', status: '정기 휴무는 첫째·셋째 일요일이라 오늘은 쉬는 날이 아니야. 가게별 1월 1일 영업 여부와 시간은 확인 필요. 옆 해뜨는시장의 새벽장은 오늘 눈 때문에 열리지 않았어.' },
+    decorations: '새해 장식은 확인된 게 없어서 넣지 않았어. 아침 떡국 나눔 자리는 낮 1시쯤 치우는 모습으로 그렸다가 해 질 녘엔 없어지게 했어. 치우는 시각과 천막이 놓인 자리는 추정이야. 가게 이름은 지어낸 거야.',
+    tip: '떡국 나눔은 아침에 끝났으니까 둘이 국밥 한 그릇씩 먹으러 가자. 수산 골목은 바닥이 젖어 있어서 미끄럼 조심하고, 시장 물건 사면 주차 45분 무료래.',
+    spots: [
+      { x: 6, z: 15.5, r: 8, title: '떡국 나눔이 있던 주차장', text: '오늘 아침 7시쯤 함박눈 속에서 떡국을 나눠 먹던 곳이야. 너릿재 해맞이가 취소됐는데도 많이 모였대.' },
+      { x: -16.6, z: -14, r: 9, title: '수산물 골목', text: '파란 철골 지붕 아래로 생선, 조개, 젓갈 가게가 이어져. 시장 점포 셋 중 하나가 수산물 가게야.' },
+      { x: 13.4, z: -18.4, r: 8, title: '국밥 골목', text: '솥에서 김이 올라오는 국밥집이 모여 있어. 추운 날엔 여기가 제일이야.' },
+    ],
+    tour: [[7.4, 17.4, -9, -3, 4.2], [1.5, 10.4, -9, -3, 4], [-4.6, 2.6, -14, -11, 3.2], [-9.1, -3.7, -20, -19, 2.4], [-15, -11.8, -24, -27, 1.9], [-20.9, -19.9, -32, -33, 2], [-26.8, -28, -38, -44, 2.2]], tourSeconds: 36,
+    sources: [
+      { label: '오늘 아침 떡국 나눔 (전남일보)', url: 'https://www.jnilbo.com/news/articleView.html?idxno=90000101214' },
+      { label: '남광주시장 (한국관광공사)', url: 'https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=184225' },
+      { label: '남광주시장 역사 (광주 디지털 문화유산)', url: 'https://dh.aks.ac.kr/~gwangju/wiki/index.php/%EB%82%A8%EA%B4%91%EC%A3%BC%EC%8B%9C%EC%9E%A5' },
+      { label: '시장 이야기 (광주스토리)', url: 'http://gjstory.or.kr/sub.html?pid=11&formtype=view&code=44' },
+      { label: '주차 안내 (시장 카카오 채널)', url: 'https://pf.kakao.com/_PkECG/102313463' },
+      { label: '건물 배치 (OpenStreetMap)', url: 'https://www.openstreetmap.org/#map=18/35.1394/126.9216' },
+    ],
+  },
+  build(k) {
+    const r = k.rng(1930), g = k.ground({ base: 'paver', paver: '#8f8880', snow: .72, laying: -2.513 });
+    g.zone('asphalt', { poly: [[-8, 25], [18, -2], [28, 4], [52, 23], [42, 47], [32, 54], [24, 55]] }); g.road(LANE, { width: 7, lanes: 1, centre: null, edge: false }); g.road([[-95, -25], [-50, -55.4], [45, -116]], { width: 11, lanes: 2 }); g.road([[-25, 20], [10, 55], [-23, 89]], { width: 5.5, lanes: 1, centre: null, edge: false });
+    for (let i = 0; i < 13; i++) { for (const [z, s] of [[17, 1], [-16.5, 1], [1.5, 1]]) if (!(z === 1.5 && i < 6)) { const a = -14 + i * 2.6, Q = (x, y) => [20 + .73 * x - .68 * y, 26 + .68 * x + .73 * y]; g.paint({ path: [Q(a, z - 2.4), Q(a, z + 2.4)], width: .11 }, '#dcdcd6'); } }
+    g.tread({ path: [[22, 36], [7, 17], [-5, 3]], width: 6 }, .95, { blur: 1.3, wet: .5 }).tread({ circle: [13, 11, 9] }, 1, { blur: 2.4, wet: .45 }).tread({ path: LANE, width: 6 }, .95, { blur: .8, wet: .55 }).tread({ path: SOUP, width: 3.6 }, 1, { blur: .6, wet: .7 }).snow({ path: SOUP, width: 1.8 }, .08, .6); g.snow({ path: [P(0, .6), P(0, L - .6)], width: 15 }, 0, .5).tread({ path: [P(0, -3), P(0, L + 3)], width: 6.4 }, 1, { blur: .6, wet: .9 });
+    arcade(k, r, g); gate(k); alley(k, r); lot(k, r); k.parent = undefined; untilDusk(k, () => giveaway(k, r)); around(k, r);
+
+    const c = k.crowd, I = (x, z) => P(x, z); c.path([[14, 27], [6.4, 16.4], [-3.4, 4], I(.6, 1), I(.7, 54)], { width: 1, weight: 2 }).path([I(-.8, 54), I(-.7, 2), [-4, 2], [3, -4.6], [10.3, -12.4], [14.8, -21.3], [17.4, -28.5], [23.2, -44]], { width: .8, weight: 2 }).path([[-40, 34], [-24, 18.6], [-4, 1], [6, -8]], { width: 1.8, weight: .9 });
+    for (const [x, z, n] of [[-1.5, 5, 2], [1.5, 7, 3], [1.3, 14, 2], [-1.4, 18, 2], [1.4, 24, 2], [-1.3, 31, 3], [1.4, 39, 2]]) { const q = I(x, z); c.stand(...q, n, { face: I(Math.sign(x) * 6, z), r: .55 }); }
+    for (const [x, z, n, f, pose] of [[11, 10.6, 3, [13, 7], 4], [16.4, 9.6, 2, [18, 4]], [8.4, 13.6, 2, [12, 12]], [-1.6, 6.4, 3, [-8, -2], 2], [11.2, -15.4, 2, [7, -17]], [14.4, -19, 3, [19, -18], 4], [16.5, -27, 2, [12, -29]], [20.2, -37, 2, [26, -36]], [-18, 15.4, 2], [22, 19, 2, [26, 16]], [2.6, -4.6, 2, [9, -12], 2]]) c.stand(x, z, n, { face: f, pose });
+  },
+};
+
+function arcade(k, r, g) {
+  const N = { tubs: ['조개 · 꼬막', '해물상회', '바다수산', '낙지 · 전복', '굴 · 바지락'], ice: ['생선도매', '싱싱수산', '목포수산', '갈치 · 고등어'], freezer: ['냉동수산', '굴비직판', '홍어 · 병어'], dry: ['건어물', '멸치 · 다시마', '김 · 미역'], jeot: ['젓갈전문', '반찬 · 김치', '새우젓'], veg: ['채소상회', '나물 · 버섯'], shut: ['제수용품', '방앗간', '닭 · 오리', '그릇백화점'] }, K = ['tubs', 'freezer', 'ice', 'jeot', 'dry', 'tubs', 'ice', 'shut', 'veg', 'tubs', 'freezer', 'shut', 'ice'], K2 = ['ice', 'tubs', 'dry', 'shut', 'freezer', 'tubs', 'jeot', 'ice', 'tubs', 'veg', 'shut', 'dry', 'tubs'], u = {}, name = (q) => { u[q] = (u[q] ?? -1) + 1; return N[q][u[q] % N[q].length]; };
+  k.at(...O, IN, () => {
+    arcadeRoof(k, L, AISLE, 5); for (let i = 0; i < 13; i++) { const z = 2.2 + i * 4.4; k.at(AISLE, z, -Math.PI / 2, () => bay(k, r, name(K[i]), K[i])); k.at(-AISLE, z, Math.PI / 2, () => bay(k, r, name(K2[i]), K2[i]));
+      // round hanging signs in two rows, and lamps down the middle
+      if (i % 1 === 0) { const s = i % 2 ? 1 : -1, c = ['#8a3a78', '#2b62a8', '#3a8a8a'][i % 3]; k.at(s * 1.75, z - 1.2, 0, () => { k.add(new k.THREE.CylinderGeometry(.42, .42, .12, 20).rotateX(Math.PI / 2), 'paint!', { pos: [0, 3.9, 0], color: c }); for (const q of [-1, 1]) k.sign(['해물', '젓갈', '생선', '조개', '굴비', '건어', '홍어'][(i * 3) % 7], { y: 3.72, z: q * .1, rot: q > 0 ? 0 : Math.PI, w: .6, h: .34, bg: '#d4d3cc', fg: c, style: 'paint', depth: .02 }); k.cyl(.01, .01, .9, 'rubber', { pos: [0, 4.3, 0], seg: 4, shadow: false }); }); lampshade(k, 0, 4.15, z + 1, '#f4f2e6', 1); k.light(0, 3.9, z + 1, '#fff0d2', 20, 10); } }
+    for (const [x, z, n] of [[-1.75, 8.6, 4], [1.85, 20.4, 3], [-1.8, 33, 5]]) stack(k, x, 0, z, n, r); for (const s of [-1, 1]) k.world.wall([P(s * (AISLE + 5.2), 0), P(s * (AISLE + 5.2), L)], .3);
+    // far mouth on 양림로
+    k.box(12, 1.3, .4, 'paint', { pos: [0, 4.4, L + .2], color: '#1f2c4a' }); k.sign('남광주시장', { y: 4.6, z: L + .46, w: 4.6, h: .9, bg: '#1f2c4a', fg: '#e8ecf2', style: 'letters', depth: .05 }); k.world.wall([P(-9, L + 1), P(9, L + 1)], .4);
+  });
+  // daylight through the roof panels plus the stall lamps that burn all day; after dark the baked lamps take over
+  const D = [7, 22, 37, 52].map((z) => { const l = new k.THREE.PointLight('#fff1dc', 0, 19, 1.3), [x, y] = P(0, z); l.position.set(x, 3.7, y); k.scene.add(l); return l; }); k.glowMats.push({ userData: { glow: 0, day: 1 }, set emissiveIntensity(v) { for (const l of D) l.intensity = 12 * Math.max(0, v); } });
+}
+function gate(k) {
+  const T = k.THREE, N = '#1c2747', F = '#c9c4b6'; k.at(...P(0, -.9), IN + Math.PI, () => {
+    const half = (q, y) => { const s = new T.Shape(); s.moveTo(-q, 3.9); s.lineTo(-q, y); s.absarc(0, y, q, Math.PI, 0, true); s.lineTo(q, 3.9); s.closePath(); return s; };
+    k.add(new T.ExtrudeGeometry(half(4.3, 4.3), { depth: .7, bevelEnabled: false, curveSegments: 30 }), 'paint', { color: F }); k.add(new T.ExtrudeGeometry(half(3.95, 4.3), { depth: .1, bevelEnabled: false, curveSegments: 30 }), 'paint!', { pos: [0, .02, .7], color: N });
+    for (const [q, c] of [[3.5, '#9fc6ea'], [3.12, '#d9e6f2'], [2.74, '#9fc6ea'], [2.36, '#d9e6f2']]) { k.add(new T.TorusGeometry(q, .075, 6, 40, Math.PI), 'paint!', { pos: [0, 4.3, .86], color: c, shadow: false }); k.add(new T.TorusGeometry(q, .03, 4, 40, Math.PI), 'glow:#cfe4ff', { pos: [0, 4.3, .95], shadow: false }); } k.light(0, 6, 3, '#cfe0ff', 30, 12);
+    k.sign('남광주시장', { y: 4.5, z: .9, w: 4.2, h: 1.05, bg: N, fg: '#eef1f6', style: 'letters', depth: .06, glow: true }); for (const s of [-1, 1]) { k.box(.5, 4.2, .7, 'paint', { pos: [s * 4.05, 0, .35], color: '#2f6690' }); k.box(4.4, 1.7, .5, 'paint', { pos: [s * 6.45, 4.1, .2], color: N }); k.box(4.5, .16, .64, 'paint', { pos: [s * 6.45, 5.8, .2], color: F }); k.box(4.5, .16, .64, 'paint', { pos: [s * 6.45, 4.0, .2], color: F }); k.sign(s < 0 ? '좋은 사람과 좋은 상품이 넘치는 장터' : 'Namgwangju Market', { x: s * 6.5, y: 4.65, z: .5, w: 3.8, h: .5, bg: N, fg: '#dfe5ee', style: 'paint', depth: .03, weight: 600 }); }
+    k.banner('매월 첫째·셋째 일요일은 쉽니다', { y: 3.35, z: .98, w: 5.4, h: .62, bg: '#dba7b8', fg: '#8a1f3a', posts: false });
+    // goods spilling out either side of the mouth
+    for (const s of [-1, 1]) { k.box(4, 3.9, .3, 'paint', { pos: [s * 6.3, 0, -.1], color: s < 0 ? '#8b9aa0' : '#a9b6ba' }); k.block(s * 6.2, .4, 4.2, 1.8); k.light(s * 5.4, 2.6, 1.6, '#ffdca6', 18, 8); lampshade(k, s * 5.4, 2.7, 1.1); }
+    k.sign('민물장어 · 미꾸라지\n산지 직송 도·소매', { x: 6.3, y: 1.7, z: .14, w: 3.2, h: 1.3, bg: '#3c8a9a', fg: '#fff6d8', style: 'paint', depth: .04 }); for (let i = 0; i < 4; i++) tub(k, 4.9 + i * .88, .02, .9, ['clam', 'fish', 'squid', 'clam'][i], { R: .4, h: .3, c: i % 2 ? '#2c68a5' : '#b23a2b' }); stack(k, 7.9, 0, .5, 4, () => .5);
+    k.box(3.6, .7, .9, 'wood', { pos: [-6.2, 0, .8], color: '#7d6248' }); for (let i = 0; i < 5; i++) icebox(k, -7.6 + i * .7, .72, .8, ['veg', 'anchovy', 'veg', 'shrimp', 'veg'][i]); k.box(3.4, .04, .04, 'steel', { pos: [-6.2, 2.3, .5] }); for (let i = 0; i < 13; i++) k.box(.2, .8 + (i % 3) * .1, .05, 'fabric!', { pos: [-7.7 + i * .25, 1.4, .5], rot: .3, color: ['#a8455a', '#4a6a8a', '#8a7a5a', '#6a4a7a'][i % 4], shadow: false });
+    k.at(-6.6, 2.1, 0, () => { k.cyl(.03, .03, 2.5, 'steel', {}); const q = new T.ConeGeometry(1.35, .5, 10, 1, true).toNonIndexed(), c = new Float32Array(q.attributes.position.count * 3), C = ['#c43d3d', '#e0c04a', '#3b8a6a', '#3b6ac0', '#d8d4c8'].map((h) => new T.Color(h)); for (let i = 0; i < c.length / 3; i++) C[(i / 6 | 0) % 5].toArray(c, i * 3); q.setAttribute('color', new T.BufferAttribute(c, 3)); q.computeVertexNormals(); k.add(q, 'fabric', { pos: [0, 2.6, 0] }); k.cyl(.3, .3, .1, 'concrete', {}); k.blockCircle(0, 0, .3); });
+  });
+}
+function alley(k, r) {
+  const A = Math.atan2(.93, .37), W = [[5.6, -15.2, 5.2], [7.7, -20.2, 5.2], [9.8, -25.3, 5.2], [11.9, -30.6, 5.4], [13.9, -35.9, 5.4], [15.8, -41.2, 5.2], [17.7, -46.6, 5.4], [19.4, -52, 5.2]], E = [[20.7, -7.1, 5.6, 11], [22.4, -12.6, 5.6, 11], [22.4, -18.2, 3.6, 7], [23.9, -23.9, 5.4, 6], [25.6, -29.7, 5.4, 6], [27.6, -35.4, 5.4, 6], [29.3, -41, 5.2, 6], [31, -46.8, 5.4, 6], [32.7, -52.6, 5.4, 6]], N = ['모듬국밥', '순대국밥', '할매국밥', '머리국밥', '내장국밥', '새끼보국밥', '국밥 · 수육', '곰탕', '순대 · 머리고기'];
+  W.forEach(([x, z, w], i) => oldShop(k, [x, z, A, w - .06, 5.4], { r, floors: 1 + (i === 2), name: N[i % 9], food: i === 5 ? undefined : 'soup', shut: i === 5, skin: [3, 1, 5, 0, 2][i % 5], awning: ['#2c5f94', '#7c2f2a'][i % 2] }));
+  E.forEach(([x, z, w, d], i) => oldShop(k, [x + .93 * (d / 2 - 3) * .0, z, -1.92, w - .06, d], { r, floors: i < 2 ? 2 : 1, name: N[(i + 4) % 9], food: i === 3 ? 'steam' : i === 6 ? undefined : 'soup', shut: i === 6, skin: [0, 4, 1, 3, 5][i % 5], awning: ['#2c5f94', '#3b4a3a'][i % 2] }));
+  k.at(9.6, -10.8, .4, () => { for (const s of [-1, 1]) { k.box(.2, 4.4, .2, 'paint', { pos: [s * 2.9, 0, 0], color: '#2f6690' }); k.blockCircle(s * 2.9, 0, .2); } k.box(6, 1, .22, 'paint', { pos: [0, 4.2, 0], color: '#7b2620' }); k.sign('국밥거리', { y: 4.28, z: .16, w: 3.6, h: .84, bg: '#7b2620', fg: '#ffe9c0', style: 'letters', depth: .05, glow: true }); k.light(0, 3.9, 1, '#ffd8a0', 20, 9); });
+  const Q = (i, t) => [SOUP[i][0] + (SOUP[i + 1][0] - SOUP[i][0]) * t, SOUP[i][1] + (SOUP[i + 1][1] - SOUP[i][1]) * t], S = [Q(1, .2), Q(1, .8), Q(2, .6), Q(3, .2), Q(3, .5), Q(3, .8), Q(4, .2), Q(4, .6)]; for (let i = 1; i < S.length; i++) { const s = i % 2 ? 2.2 : -2.2; k.string([S[i - 1][0] - s, 4.2, S[i - 1][1] - s * .4], [S[i][0] + s, 4.2, S[i][1] + s * .4], { sag: .35, gap: .7, size: .32, color: '#ffc878', power: 1.5 }); crates(k, S[i][0] - Math.sign(s) * 2.15, S[i][1] - Math.sign(s) * .86, A, r, 3); }
+  board(k, 12.1, -19.6, .7, ['국밥\n한 그릇'][0], '', '#2a2622'); k.world.wall([[16, -56], [36, -54]], .5);
+}
+function lot(k, r) {
+  const Q = (x, z) => [20 + .73 * x - .68 * z, 26 + .68 * x + .73 * z], R = -.75; for (let i = 0; i < 12; i++) { const a = -12.7 + i * 2.6; for (const [z, q] of [[17, 1], [-16.5, 0], [1.5, 1]]) { if (r() < (z === 1.5 ? .3 : .22) || z === 1.5 && i < 6 || z === -16.5 && i < 4) continue; const [x, y] = Q(a, z); if (x > 50) continue; k.car(x, y, R + Math.PI / 2 + q * Math.PI, { kind: ['sedan', 'suv', 'hatch', 'van', 'sedan', 'suv'][r() * 6 | 0] }); } }
+  k.snowBank([Q(-16, 19.6), Q(2, 19.8)], { h: .7, w: 1.6, dirt: .3 }); k.snowBank([Q(7, -3.2), Q(17, -3.2)], { h: .6, w: 1.4, dirt: .3 }); k.snowBank([Q(-19.4, 12), Q(-19.2, 17)], { h: .8, w: 1.7, dirt: .3 });
+  k.at(...Q(-19, 6.6), R - Math.PI / 2, () => { k.cyl(.06, .06, 3.2, 'paint', { pos: [-1.2, 0, 0], color: '#8d9297' }); k.cyl(.06, .06, 3.2, 'paint', { pos: [1.2, 0, 0], color: '#8d9297' }); k.sign('남광주시장 공영주차장', { y: 2.3, w: 3.4, h: .8, bg: '#1b4fa0', fg: '#f0f3f8', double: true }); k.block(0, 0, 2.6, .2); });
+  for (const [x, z] of [[-3, 11.5], [12.2, -3.6], [26, 2.4], [-14, 19]]) pole(k, x, z, 9); for (const l of [[[-14, 19], [-3, 11.5], [12.2, -3.6], [26, 2.4]]]) for (let i = 1; i < l.length; i++) cables(k, [l[i - 1][0], 8, l[i - 1][1]], [l[i][0], 8, l[i][1]], 4, .6); for (const [x, z] of [[17, 22], [33, 38], [-12, 16.4]]) k.lamp(x, z, { style: 'street', h: 7, rot: -2.3 });
+}
+// 13:00: the last of the 떡국 giveaway being packed up
+function giveaway(k, r) {
+  const T = k.THREE, F = Math.atan2(-.72, -.69), t = k.canvas(1024, 160, (x, w, h) => { x.fillStyle = '#e9e4d6'; x.fillRect(0, 0, w, h); x.fillStyle = '#b3261e'; x.fillRect(0, 0, w, 14); x.fillRect(0, h - 14, w, 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 84px "Apple SD Gothic Neo",sans-serif'; x.fillText('새해맞이 떡국 나눔', w / 2, h / 2 + 4); }), m = k.own(new T.MeshStandardMaterial({ map: t, roughness: .9, side: T.DoubleSide })); m.userData.snow = .1;
+  const table = (x, z, rot, on) => k.at(x, z, rot, () => { k.box(1.8, .04, .75, 'paint', { pos: [0, .7, 0], color: '#d7d9d4' }); k.box(1.84, .012, .79, 'fabric!', { pos: [0, .745, 0], color: '#b9bf74' }); for (const a of [-.8, .8]) for (const b of [-.3, .3]) k.cyl(.015, .015, .7, 'steel', { pos: [a, 0, b], seg: 6, shadow: false }); k.block(0, 0, 1.8, .8); on?.(); }), bowls = (x, z, n, y = .76) => { for (let i = 0; i < n; i++) k.cyl(.065, .09, .08, 'paint!', { pos: [x, y + i * .03, z], color: '#e9e7e0', seg: 12 }); };
+  k.canopy(13, 7.4, F, { w: 4, d: 3, color: '#dfe3e6' }); k.canopy(17, 3.6, F, { w: 4, d: 3, color: '#3f6fa8' });
+  k.at(13, 7.4, F, () => { k.add(new T.PlaneGeometry(5.2, .8), m, { pos: [-1.4, 2.72, 1.66] }); table(-.8, .6, 0, () => { bowls(-.6, .1, 9); bowls(-.35, .12, 6); bowls(-.1, .08, 12); k.box(.5, .3, .35, 'paint!', { pos: [.5, .76, 0], color: '#b9946a' }); }); table(1.2, .6, 0, () => { bowls(.3, 0, 5); k.cyl(.17, .17, .22, 'steel!', { pos: [-.4, .76, 0], seg: 14 }); }); });
+  k.at(17, 3.6, F, () => { for (const x of [-1, .2]) { k.cyl(.34, .34, .32, 'paint', { pos: [x, 0, 0], color: '#3b3f42', seg: 14 }); k.cyl(.42, .42, .52, 'steel!', { pos: [x, .32, 0], color: '#c9cdcf', seg: 20 }); k.cyl(.44, .44, .03, 'steel!', { pos: [x, .84, 0], color: '#dfe2e3', seg: 20 }); k.blockCircle(x, 0, .5); } k.cyl(.16, .16, .9, 'paint', { pos: [1.3, 0, -.4], color: '#8d979c', seg: 12 }); table(.2, 1.1, 0, () => { bowls(-.5, 0, 8); bowls(.4, .1, 4); }); });
+  // folded tables leaning together, stools in stacks, bags, boxes
+  k.at(9.4, 9.2, F, () => { for (let i = 0; i < 5; i++) k.add(k.boxGeo(1.8, .75, .05), 'paint', { pos: [0, 0, i * .09], rot: [-.18, 0, 0], color: '#d7d9d4' }); k.block(0, .2, 1.8, .7); }); for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) k.cyl(.15, .165, .1, 'paint', { pos: [7.7 + i * .42, .3 + j * .085, 7.6 - i * .36], color: i % 2 ? '#2c68a5' : '#b23a2b', seg: 10 }); for (let i = 0; i < 4; i++) k.cyl(.17, .14, .3, 'paint', { pos: [7.7 + i * .42, 0, 7.6 - i * .36], color: i % 2 ? '#2c68a5' : '#b23a2b', seg: 10 });
+  for (const [x, z, s] of [[10.8, 12.4, .42], [11.5, 12.7, .36], [11.1, 13.1, .33]]) { const b = new T.SphereGeometry(s, 12, 9), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / s, a = Math.atan2(p.getZ(i), p.getX(i)), q = (1 + Math.sin(a * 5 + y * 4) * .07) * (y > .55 ? 1 - (y - .55) * 1.2 : 1); p.setXYZ(i, p.getX(i) * q, Math.max(-.62, y) * s, p.getZ(i) * q); } b.computeVertexNormals(); k.add(b, 'fabric', { pos: [x, s * .62, z], color: '#c3ccd0' }); k.cyl(.04, .1, .14, 'fabric', { pos: [x, s * 1.55, z], color: '#c3ccd0', seg: 7 }); k.blockCircle(x, z, s); } tarp(k, 18.6, 10.6, 2, 1.3, .8, '#3a5f8c', r);
+  // small cargo truck with its bed down
+  k.at(21.8, 8.6, -.75, () => { k.box(1.5, 1.35, 1.65, 'carpaint', { pos: [1.75, .5, 0], color: '#d5d9da' }); k.add(k.boxGeo(.04, .6, 1.4), 'glass', { pos: [2.53, 1.12, 0], color: '#26323a' }); for (const s of [-1, 1]) k.box(.8, .5, .03, 'glass', { pos: [1.8, 1.2, s * .85], color: '#26323a' }); k.box(2.9, .12, 1.7, 'paint', { pos: [-.5, .72, 0], color: '#2b4f7a' }); k.box(.06, .36, 1.7, 'paint', { pos: [.95, .84, 0], color: '#2b4f7a' }); k.box(2.9, .34, .05, 'paint', { pos: [-.5, .84, .85], color: '#2b4f7a' }); k.box(2.9, .34, .05, 'paint', { pos: [-.5, .4, -.9], color: '#2b4f7a' }); for (const x of [1.7, -1.1]) for (const s of [-.75, .75]) k.add(new T.CylinderGeometry(.33, .33, .22, 16).rotateX(Math.PI / 2), 'rubber', { pos: [x, .33, s] }); for (let i = 0; i < 5; i++) k.box(.6, .3, .42, 'paint', { pos: [-.1 - (i % 3) * .65, .84 + (i > 2 ? .31 : 0), .3], color: i % 2 ? '#b9946a' : '#e4e8e9' }); k.block(.2, 0, 4.6, 1.9); });
+  for (const [x, z] of [[6.8, 10.8], [23.8, 12.6]]) k.cone(x, z);
+}
+function around(k, r) {
+  // blue-roofed sheds along the lane, southwest of the gate
+  const s0 = Math.atan2(.67, .74); k.at(-23.4, 7.2, s0, () => { const w = 15, d = 6; k.block(0, 0, w, d); for (let i = 0; i < 3; i++) { const x = -5 + i * 5; k.box(4.9, 3.1, d - 1, 'concrete', { pos: [x, 0, -.5], color: '#a5a29a' }); k.shopfront({ x, z: d / 2, w: 4.9, h: 3, kind: i === 2 ? 'food' : 'shut', name: ['고추 · 참기름', '신발 · 잡화', '분식 · 팥죽'][i], bg: ['#3c8a5a', '#1f5fa8', '#b3402e'][i], fg: '#f3f1e6' }); } k.add(k.boxGeo(w + .8, .12, d + 1.8), 'paint', { pos: [0, 3.5, .3], rot: [.16, 0, 0], color: '#3f7ba6' }); for (let i = 0; i < 20; i++) k.add(k.boxGeo(.05, .05, d + 1.8), 'paint', { pos: [-w / 2 + i * .79, 3.6, .3], rot: [.16, 0, 0], color: '#356a90', shadow: false }); tarp(k, -2, d / 2 + .8, 3, 1, 1, '#4b5054', r); k.block(-2, d / 2 + .8, 3, 1); });
+  // 남광주해뜨는시장: dawn market, closed today
+  k.building({ x: -23.2, z: 54.1, rot: 2.32, w: 43.6, d: 39.9, floors: 2, fh: 4, gh: 4, wall: 'paint', color: '#b9c0c0', win: 'strip', lit: .12, trim: '#3f7ba6', shops: ['농산물', '과일도매', '채소', '나물', '잡곡', '건어물', '생선'].map((n, i) => ({ name: n, kind: 'shut', bg: i % 2 ? '#3c8a5a' : '#1f5fa8', fg: '#f3f1e6' })) }); k.at(-23.2, 54.1, 2.32, () => { k.box(17, 2.4, .5, 'paint', { pos: [6, 7.3, 20.2], color: '#1f5fa8' }); k.sign('남광주해뜨는시장', { x: 6, y: 7.5, z: 20.5, w: 15, h: 2, bg: '#1f5fa8', fg: '#f3f1e6', style: 'letters', depth: .06 }); });
+  const B = [[36.4, -1.1, -.75, 19, 14, 4, 1], [43, 9, -.75, 9, 10, 3, 1], [58.8, -7.5, 2.84, 13.5, 25, 5], [36, -18, -1.92, 20, 9, 3], [44, -32, -1.92, 20, 12, 3], [46, -50, -2, 20, 14, 4], [48, -72, -2.1, 16, 15, 5], [30, -84, -2.57, 14, 12, 4], [3, -76, -2.54, 30, 8, 3], [-16, -66, -2.58, 12, 6, 3], [-6, -32, .62, 14, 12, 3], [-1, -50, .62, 18, 16, 3], [-41, -19, 2.2, 22, 12, 3], [-54, 14, .74, 22, 16, 3], [-53, 34, .73, 18, 13, 4], [-90, 4, -2.5, 50, 20, 4], [-72, -72, .62, 24, 16, 5], [-44, -92, .62, 26, 16, 6], [-12, -108, .62, 26, 14, 7], [100, -62, -2.1, 46, 24, 13], [118, -20, -1.9, 26, 22, 16], [76, -100, -2.4, 34, 22, 11], [64, 70, -2.3, 22, 16, 5], [20, 92, 3, 30, 16, 6], [-50, 104, 2.4, 34, 18, 9]];
+  B.forEach(([x, z, rot, w, d, f, near], i) => k.building({ x, z, rot, w, d, floors: f, wall: ['brick', 'tilefac', 'redbrick', 'plaster', 'tilefac'][i % 5], color: ['#c39a7c', '#c9c5b9', '#ecd9cc', '#d3cec2', '#b4bab9'][i % 5], win: ['grid', 'strip'][i % 2], lit: f > 9 ? .55 : .35, far: !near, shops: near ? [{ name: '철물', kind: 'mart', bg: '#1f5fa8', fg: '#f3f1e6' }, { name: '식당', kind: 'food', bg: '#b3402e', fg: '#fff3e0' }] : [], signs: near ? [{ text: '의료기 · 보청기', floor: 2, bg: '#bdb8ab' }] : [] }));
+  k.at(100, -62, -2.1, () => k.sign('대학병원', { y: 41, z: 12.4, w: 13, h: 3, bg: '#b9bdbe', fg: '#1f5fa8', style: 'letters' }));
+  // 남광주고가도로
+  const V = [[124, -12], [107, 20], [96, 39], [74, 77], [42, 106], [10, 128]], o = (q) => k.offset(V, q); k.prism([...o(5.2), ...o(-5.2).reverse()], 1.1, 'concrete', { pos: [0, 6.2, 0], color: '#a9a8a3' }); for (const q of [5.1, -5.1]) for (let i = 1; i < V.length; i++) { const [a, b] = [o(q)[i - 1], o(q)[i]], M = Math.hypot(b[0] - a[0], b[1] - a[1]); k.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -Math.atan2(b[1] - a[1], b[0] - a[0]), () => k.box(M, 1, .2, 'concrete', { pos: [0, 7.3, 0], color: '#bdbcb6' })); } for (const [x, z] of [[107, 20], [96, 39], [85, 58], [74, 77], [58, 92], [42, 106]]) k.box(2.4, 6.2, 1.6, 'concrete', { pos: [x, 0, z], rot: .6, color: '#a3a29d' });
+  // site fence east of the car park
+  k.at(53.5, 36, -1.18 + Math.PI / 2 - .2, () => { for (let i = 0; i < 9; i++) k.box(3, 2.6, .08, 'paint', { pos: [-12 + i * 3, 0, 0], color: i % 2 ? '#d5d8d6' : '#3f8a6a' }); }); k.backdrop({ x: 10, z: 10, towers: 24, ridge: 110, r0: 180, r1: 310 });
+}
